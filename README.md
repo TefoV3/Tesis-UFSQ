@@ -6,7 +6,7 @@
 - **Programa:** Maestría en Ciencia de Datos
 - **Institución:** Universidad San Francisco de Quito (USFQ)
 - **Tema de tesis:** Predicción temprana de estrés usando datos fisiológicos multimodales
-- **Notebook principal:** `modelo_ordenadov3CUDA_corregido.ipynb` (kernel `TesisCUDA`, Python 3.12)
+- **Notebook principal:** `notebooks/modelo_comparativo_tfm.ipynb` (kernel `TesisCUDA`, Python 3.12)
 
 Este repositorio contiene el código, experimentos y resultados desarrollados para el trabajo de titulación de la **Maestría en Ciencia de Datos de la Universidad San Francisco de Quito (USFQ)**. El proyecto abarca el flujo completo de ciencia de datos: exploración estructural (EDA), evaluación de robustez ante **ruido gaussiano**, selección de características mediante ReliefF, optimización de un modelo base tradicional (_Random Forest_) y su comparación exhaustiva contra **8 Modelos Fundacionales Tabulares basados en Transformers (TFM)** en un esquema de inferencia _zero-shot / in-context learning_, acelerado mediante GPU (CUDA)
 
@@ -48,7 +48,7 @@ El conjunto de datos utilizado (`may14_feats4.csv`) deriva del dataset público 
 | Característica                    | Valor                                                            |
 | :-------------------------------- | :--------------------------------------------------------------- |
 | **Fuente**                        | WESAD preprocesado (`may14_feats4.csv`)                          |
-| **Ruta esperada por el notebook** | `../anxietyFB-main/data/may14_feats4.csv` (relativa al notebook) |
+| **Ruta esperada por el notebook** | `../data/may14_feats4.csv` (relativa al notebook)               |
 | **Instancias totales**            | 577                                                              |
 | **Columnas**                      | 120 (118 variables predictoras + `label` + `subject`)            |
 | **Valores nulos**                 | 0 (integridad del 100 %)                                         |
@@ -75,7 +75,7 @@ El protocolo indujo tres estados afectivos y fisiológicos intercalados con peri
 
 El notebook aborda el problema como una **clasificación multiclase de 3 clases**. En la literatura de referencia, cuando el problema se simplifica a una tarea binaria final (ansioso vs. no ansioso), la clase `1` suele agruparse con la clase `0` bajo la categoría "no ansioso / no estresado"; dicha variante binaria no se evalúa en este cuaderno.
 
-> **Importante:** El archivo de datos **no** se incluye directamente en este repositorio. Colócalo en la ruta `anxietyFB-main/data/may14_feats4.csv` o modifica la ruta de carga en la celda 3.1 (`pd.read_csv(...)`).
+> **Procedencia:** el CSV incluido en `data/` es solo el archivo de características que usa el notebook. El código y los datos completos del repositorio original (**anxietyFB**, Alkurdi et al., 2025) no se incluyen; consúltalos en su fuente original. Más detalle en [`data/README.md`](data/README.md). Si mueves el archivo, modifica la ruta de carga en la celda 3.1 (`pd.read_csv(...)`).
 
 ## 3. Metodología
 
@@ -136,32 +136,26 @@ El Random Forest optimizado obtiene la mayor Accuracy y F1; iLTM logra el AUC m�
 ## 6. Estructura del repositorio
 
 ```
-.
 Tesis-UFSQ/
-│
-├── anxietyFB-main/                      # Directorio principal del pipeline base y datos
-│   └── data/
-│       └── may14_feats4.csv             # Dataset multimodal de bioseñales fisiológicas (WESAD procesado)
-│
-├── docs/                                # Documentación, reportes y recursos gráficos para la tesis
-│   ├── ContextoTrabajo.pdf              # Documento base de contexto y fundamentación
-│   ├── ModelosTransformers.pdf          # Referencia teórica sobre Modelos Fundacionales Tabulares (TFM)
-│   ├── Presentacion_Estres_Fisiologico.pptx # Diapositivas de exposición preeliminar para la tesis
-│   ├── Grafico_Barras_9_Modelos.png     # Panel comparativo gráfico de los 9 modelos evaluados
-│   ├── Matrices_Confusion_9_Modelos.png # Panel visual de matrices de confusión (3x3)
-│   └── Resultados_Comparativa_9_Modelos_Tesis.xlsx # Consolidado completo en Excel (Ranking, Folds, OOF)
-│
-├── Modelado/                            # Jupyter Notebooks de experimentación y ejecución
-│   ├── modelo_ordenado_v2.2CPU.ipynb    # Script iterativo previo ejecutado en CPU
-│   ├── modelo_ordenadov3.2CUDA.ipynb    # Script consolidado principal ejecutado en GPU (CUDA)
-│   └── faulthandler_tabpfn.log          # Registro de eventos/depuración de TabPFN
-│
-├── modelosgit/                          # Repositorios externos clonados e integrados
-│   ├── LimiX/                           # Módulos y pesos de LimiX (excluido en reporte final)
-│   └── tabfm/                           # Implementación y utilidades del Foundation Model TabFM
-│
-└── README.md                            # Descripción general del repositorio y del proyecto de tesis
+├── README.md
+├── .gitignore
+├── environment.yml                      # Entorno Conda (TesisCUDA)
+├── data/
+│   ├── README.md                        # Procedencia del dataset (WESAD / Alkurdi et al.)
+│   └── may14_feats4.csv                 # Características fisiológicas usadas por el notebook
+├── notebooks/
+│   └── modelo_comparativo_tfm.ipynb     # Notebook principal (GPU / CUDA)
+├── results/
+│   ├── Resultados_Comparativa_9_Modelos_Tesis.xlsx
+│   └── figures/
+│       ├── Grafico_Barras_9_Modelos.png
+│       └── Matrices_Confusion_9_Modelos.png
+└── docs/
+    ├── ContextoTrabajo.pdf              # Documento base de contexto y fundamentación
+    └── ModelosTransformers.pdf          # Referencia teórica sobre Modelos Fundacionales Tabulares
 ```
+
+> **TabFM** no se incluye como código: se instala con `pip install "tabfm[pytorch]"` (ver sección 8.3). Los pesos se descargan automáticamente en la primera ejecución.
 
 ### Estructura del notebook
 
@@ -226,7 +220,7 @@ pip install "tabfm[pytorch]"
 ```
 
 > `autogluon.tabular[mitra]` aporta Mitra. Si el extra `[mitra]` da error, usa `pip install autogluon.tabular`.
-> `tabfm[pytorch]` instala TabFM (Google Research) con el backend de PyTorch. Alternativa desde el código fuente: `git clone https://github.com/google-research/tabfm.git`, luego `cd tabfm` y `pip install -e .[pytorch]`.
+> `tabfm[pytorch]` instala TabFM (Google Research) con el backend de PyTorch. Alternativa desde el código fuente (fuera de este repositorio): `git clone https://github.com/google-research/tabfm.git`, luego `cd tabfm` y `pip install -e .[pytorch]`.
 
 ### 8.4 EXAONE-Tabular (desde GitHub)
 
@@ -266,7 +260,7 @@ python -c "from skrebate import ReliefF; from imblearn.under_sampling import Ran
 
 ### 8.8 (Opcional) Guardar las versiones exactas
 
-Una vez que todo funcione, congela las versiones para poder recrear el entorno idéntico:
+Además de `environment.yml`, una vez que todo funcione, congela las versiones para poder recrear el entorno idéntico:
 
 ```bat
 pip freeze > requirements_TesisCUDA.txt
@@ -297,7 +291,7 @@ setx TABPFN_TOKEN "TU_TOKEN_AQUI"
 
 ## 9. Cómo ejecutar el notebook
 
-1. Coloca el dataset en `../anxietyFB-main/data/may14_feats4.csv` (relativo al notebook).
+1. Verifica que el dataset esté en `data/may14_feats4.csv` (el notebook lo lee como `../data/may14_feats4.csv`).
 2. Activa el entorno y abre Jupyter:
 
    ```bat
@@ -305,14 +299,14 @@ setx TABPFN_TOKEN "TU_TOKEN_AQUI"
    jupyter notebook
    ```
 
-3. Abre `modelo_ordenadov3CUDA_corregido.ipynb` y selecciona el kernel **TesisCUDA**.
+3. Abre `notebooks/modelo_comparativo_tfm.ipynb` y selecciona el kernel **TesisCUDA**.
 4. Ejecuta las celdas en orden (**Kernel → Restart & Run All**). La sección 2.2 detecta la GPU y define `DEVICE`; debes ver algo como `PyTorch 2.11.0+cu128 | compilado con CUDA: 12.8` y `Dispositivo activo para los modelos: CUDA`.
 
 **Tiempos de inferencia aproximados** (RTX 5060 Laptop, 5 folds): TabICL v2 ≈ 4 s, TabDPT ≈ 8 s, EXAONE-Tabular ≈ 8 s, Mitra ≈ 10 s, TabICL v1 ≈ 24 s, TabFM ≈ 46 s, iLTM ≈ 63 s. El `GridSearchCV` del Random Forest (405 ajustes) es la parte más larga.
 
 ## 10. Archivos de salida
 
-`Resultados_Comparativa_9_Modelos_Tesis.xlsx` contiene:
+`results/Resultados_Comparativa_9_Modelos_Tesis.xlsx` contiene:
 
 | Hoja                      | Contenido                                                                                         |
 | ------------------------- | ------------------------------------------------------------------------------------------------- |
@@ -322,7 +316,7 @@ setx TABPFN_TOKEN "TU_TOKEN_AQUI"
 | `Rendimiento_Por_Fold_CV` | Métricas por fold, media y desviación estándar                                                    |
 | `Predicciones_OOF`        | Predicción _out-of-fold_ y acierto de cada modelo para cada ventana                               |
 
-Además se generan `Grafico_Barras_9_Modelos.png` (gráfico de barras comparativo) y `Matrices_Confusion_9_Modelos.png` (matrices de confusión), ambos a 300 dpi.
+Además se generan en `results/figures/` los archivos `Grafico_Barras_9_Modelos.png` (gráfico de barras comparativo) y `Matrices_Confusion_9_Modelos.png` (matrices de confusión), ambos a 300 dpi.
 
 ## 11. Solución de problemas
 

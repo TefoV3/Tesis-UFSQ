@@ -1,0 +1,30 @@
+name: TesisCUDA
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - numpy
+      - pandas
+      - matplotlib
+      - seaborn
+      - scikit-learn
+      - joblib
+      - openpyxl
+      - imbalanced-learn
+      - skrebate
+      - jupyter
+      - ipykernel
+      - ipywidgets
+      - tqdm
+      - huggingface_hub
+      - tabicl
+      - tabdpt
+      - tabpfn
+      - iltm
+      - autogluon.tabular[mitra]
+      - tabfm[pytorch]
+      - git+https://github.com/LGAI-Research/EXAONE-Tabular.git
+      # PyTorch con CUDA 12.8 (GPU Blackwell RTX 50xx). Instalar al final, ver README 8.5:
+      #   pip install torch==2.11.0 torchvision --index-url https://download.pytorch.org/whl/cu128
